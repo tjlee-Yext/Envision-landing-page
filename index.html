@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registration Page Launch — Workback Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text-primary: #1A1A18;
+    --text-secondary: #6B6B66;
+    --text-muted: #9E9D97;
+    --accent: #3961E8;
+    --accent-light: #EEF2FD;
+
+    --c-build: #1A6FB5;
+    --c-build-bg: #EBF3FC;
+    --c-copy: #2D7D3E;
+    --c-copy-bg: #EAF5EC;
+    --c-approval: #B35F10;
+    --c-approval-bg: #FEF2E5;
+    --c-ops: #6B3DC9;
+    --c-ops-bg: #F1ECFC;
+    --c-launch: #FFFFFF;
+    --c-launch-bg: #3961E8;
+    --c-buffer: #6B6B66;
+    --c-buffer-bg: #F0EFE9;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 40px;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .header-meta {
+    font-size: 14px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .header-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .deadline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px 4px 6px;
+    border-radius: 20px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Calendar grid */
+  .calendar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .week-group {
+    margin-bottom: 6px;
+  }
+
+  .week-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 14px 0 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .week-header:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .day-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    min-height: 40px;
+    align-items: start;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+
+  .day-row:hover {
+    background: rgba(0,0,0,0.02);
+  }
+
+  .day-row.launch-day {
+    background: var(--accent-light);
+    border: 1px solid rgba(57,97,232,0.2);
+    border-radius: 8px;
+    padding: 2px 0;
+  }
+
+  .day-row.launch-day:hover {
+    background: var(--accent-light);
+  }
+
+  .day-cell {
+    padding: 9px 12px 9px 0;
+    text-align: right;
+  }
+
+  .day-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: block;
+  }
+
+  .day-date {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .day-row.launch-day .day-name,
+  .day-row.launch-day .day-date {
+    color: var(--accent);
+  }
+
+  .tasks-cell {
+    padding: 7px 8px 7px 12px;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-content: flex-start;
+  }
+
+  .day-row.launch-day .tasks-cell {
+    border-left-color: rgba(57,97,232,0.25);
+  }
+
+  .task-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 4px 10px;
+    border-radius: 4px;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .task-chip.t-build     { background: var(--c-build-bg);    color: var(--c-build); }
+  .task-chip.t-copy      { background: var(--c-copy-bg);     color: var(--c-copy); }
+  .task-chip.t-approval  { background: var(--c-approval-bg); color: var(--c-approval); }
+  .task-chip.t-ops       { background: var(--c-ops-bg);      color: var(--c-ops); }
+  .task-chip.t-launch    { background: var(--c-launch-bg);   color: var(--c-launch); font-weight: 500; }
+  .task-chip.t-buffer    { background: var(--c-buffer-bg);   color: var(--c-buffer); }
+
+  .note-line {
+    display: block;
+    width: 100%;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 2px 0 4px;
+    font-style: italic;
+  }
+
+  /* Missing steps section */
+  .missing-section {
+    margin-top: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+
+  .missing-section h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .missing-section h2::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .missing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  .missing-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .missing-item::before {
+    content: '○';
+    color: var(--text-muted);
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: right;
+    letter-spacing: 0.04em;
+  }
+
+  /* Responsive */
+  @media (max-width: 580px) {
+    body { padding: 24px 16px 60px; }
+    .header h1 { font-size: 22px; }
+    .day-row { grid-template-columns: 64px 1fr; }
+    .task-chip { font-size: 11px; padding: 3px 8px; white-space: normal; }
+    .missing-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-eyebrow">Project timeline</div>
+    <h1>Registration Page + Save the Date</h1>
+    <div class="header-meta">
+      <span>Workback from launch</span>
+      <div class="deadline-badge">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="white" stroke-width="1.2"/><path d="M5 3v2.5l1.5 1" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Live: May 22, 2025
+      </div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-build)"></div>Page build</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-copy)"></div>Copywriting</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-approval)"></div>Approvals</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-ops)"></div>Ops / technical</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-launch-bg)"></div>Launch</div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="calendar">
+
+    <!-- Week 1 -->
+    <div class="week-header">Week 1 — Apr 28–May 2 &nbsp;·&nbsp; Kick off all tracks in parallel</div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Mon</span><span class="day-date">Apr 28</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-build">Squarespace build continues</span>
+        <span class="task-chip t-copy">Landing page copy draft begins</span>
+        <span class="task-chip t-copy">Save the date copy draft begins</span>
+        <span class="task-chip t-ops">Net Ops: URL request submitted</span>
+        <span class="note-line">Build + copy run concurrently all week</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Tue</span><span class="day-date">Apr 29</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-ops">Marketing Ops: form requirements scoped</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Wed</span><span class="day-date">Apr 30</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-ops">Marketing Ops: form build begins</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Thu</span><span class="day-date">May 1</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-copy">Copy v1 complete — page + save the date</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Fri</span><span class="day-date">May 2</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-build">Squarespace build v1 complete</span>
+        <span class="task-chip t-ops">URL confirmed from Net Ops</span>
+      </div>
+    </div>
+
+    <!-- Week 2 -->
+    <div class="week-header">Week 2 — May 5–9 &nbsp;·&nbsp; Round 1 approvals + revisions</div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Mon</span><span class="day-date">May 5</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-approval">Round 1 review sent to leadership (page + copy)</span>
+        <span class="task-chip t-ops">Form integrated into staging page</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Tue</span><span class="day-date">May 6</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-approval">Leadership review window open (48 hrs)</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Wed</span><span class="day-date">May 7</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-approval">⟶ Feedback due back by EOD</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Thu</span><span class="day-date">May 8</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-build">Round 1 page revisions applied</span>
+        <span class="task-chip t-copy">Round 1 copy revisions applied</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Fri</span><span class="day-date">May 9</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-build">Revised page + copy packaged for Round 2</span>
+      </div>
+    </div>
+
+    <!-- Week 3 -->
+    <div class="week-header">Week 3 — May 12–16 &nbsp;·&nbsp; Round 2 approvals + full QA</div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Mon</span><span class="day-date">May 12</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-approval">Round 2 review sent to leadership</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Tue</span><span class="day-date">May 13</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-approval">Leadership final review window open (48 hrs)</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Wed</span><span class="day-date">May 14</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-approval">⟶ Final feedback due back by EOD</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Thu</span><span class="day-date">May 15</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-build">Final page revisions applied</span>
+        <span class="task-chip t-ops">Form QA: test submit, confirmation email, data capture</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Fri</span><span class="day-date">May 16</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-ops">Full page QA: mobile, browser compat, load speed</span>
+        <span class="task-chip t-ops">Save the date: final build in email platform</span>
+      </div>
+    </div>
+
+    <!-- Week 4 -->
+    <div class="week-header">Week 4 — May 19–22 &nbsp;·&nbsp; Final prep + go-live</div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Mon</span><span class="day-date">May 19</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-ops">URL live + pointing to Squarespace page</span>
+        <span class="task-chip t-ops">Save the date: final proof + test send</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Tue</span><span class="day-date">May 20</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-approval">Final stakeholder green light</span>
+        <span class="task-chip t-build">Page set to live in Squarespace (password-protected)</span>
+      </div>
+    </div>
+
+    <div class="day-row">
+      <div class="day-cell"><span class="day-name">Wed</span><span class="day-date">May 21</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-buffer">Buffer day — last-minute fixes, internal comms prepped</span>
+      </div>
+    </div>
+
+    <div class="day-row launch-day">
+      <div class="day-cell"><span class="day-name">Thu</span><span class="day-date">May 22</span></div>
+      <div class="tasks-cell">
+        <span class="task-chip t-launch">🚀 Registration page goes live</span>
+        <span class="task-chip t-launch">✉ Save the date email deployed</span>
+      </div>
+    </div>
+
+  </div><!-- /calendar -->
+
+  <!-- Missing steps -->
+  <div class="missing-section">
+    <h2>Steps to confirm / may be missing</h2>
+    <div class="missing-grid">
+      <div class="missing-item">Email audience list built + segmented</div>
+      <div class="missing-item">UTM / tracking links set up for registration URL</div>
+      <div class="missing-item">Analytics pixel / GA4 added to landing page</div>
+      <div class="missing-item">CAN-SPAM / GDPR footer in save the date email</div>
+      <div class="missing-item">Legal / privacy review if form collects personal data</div>
+      <div class="missing-item">Unsubscribe flow tested end-to-end</div>
+      <div class="missing-item">Short URL or branded redirect confirmed</div>
+      <div class="missing-item">Internal heads-up to sales / field team before launch</div>
+      <div class="missing-item">Accessibility check: contrast ratios, alt text</div>
+      <div class="missing-item">Redirect from any prior placeholder page</div>
+      <div class="missing-item">Confirmation / thank-you page after form submit</div>
+      <div class="missing-item">Post-launch monitoring: form submits, bounce rate</div>
+    </div>
+  </div>
+
+  <div class="footer">Generated for internal planning use · Updated Apr 27, 2025</div>
+
+</div>
+</body>
+</html>
